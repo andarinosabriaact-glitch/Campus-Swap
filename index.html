@@ -531,9 +531,6 @@ footer {
 
             <div id="buyArea" class="hidden"><script>
 
-// ===============================
-// DATABASE (LOCAL STORAGE)
-// ===============================
 
 const getData = (key) => {
     try {
@@ -566,9 +563,7 @@ if (!users.some(u => u.email === ADMIN_EMAIL)) {
     saveData("campus_users", users);
 }
 
-// ===============================
-// AUTHENTICATION
-// ===============================
+
 
 function showLogin() {
     document.getElementById("loginBox").classList.remove("hidden");
@@ -689,9 +684,7 @@ function logout() {
     showLogin();
 }
 
-// ===============================
-// PAGE NAVIGATION
-// ===============================
+
 
 function showPage(pageId) {
     if (!currentUser) return;
@@ -715,9 +708,7 @@ function showPage(pageId) {
     if (pageId === "admin") renderAdmin();
 }
 
-// ===============================
-// ITEM MANAGEMENT
-// ===============================
+
 
 document.getElementById("itemForm").addEventListener("submit", function(e) {
     e.preventDefault();
@@ -912,10 +903,6 @@ function deleteItem(id) {
     refreshAll();
 }
 
-// ===============================
-// SAFE HTML TEXT
-// ===============================
-
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -924,9 +911,7 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#039;"
     })[char]);
-}// ===============================
-// BUY AND EXCHANGE REQUESTS
-// ===============================
+}
 
 function openRequest(itemId, type) {
     items = getData("campus_items");
@@ -1063,9 +1048,6 @@ document.getElementById("requestForm").addEventListener("submit", function(e) {
     refreshAll();
 });
 
-// ===============================
-// TRANSACTION MANAGEMENT
-// ===============================
 
 function renderTransactions() {
     transactions = getData("campus_transactions");
@@ -1229,9 +1211,7 @@ function renderAdmin() {
     });
 }
 
-// ===============================
-// LOGIN ACTIVITY
-// ===============================
+
 
 function renderLoginLogs() {
     const logs = getData("campus_logs");
@@ -1239,9 +1219,7 @@ function renderLoginLogs() {
     return logs;
 }
 
-// ===============================
-// DASHBOARD COUNTERS
-// ===============================
+
 
 function refreshAll() {
     items = getData("campus_items");
@@ -1276,11 +1254,7 @@ function refreshAll() {
     }
 }
 
-// ===============================
-// INITIALIZATION
-// ===============================
 
-showLogin();
 
 </script>
 </body>
