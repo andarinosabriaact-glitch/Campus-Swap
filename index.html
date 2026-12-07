@@ -3,767 +3,1298 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CampusSwap - Student Supply Exchange</title>
+<title>CampusSwap - Student Exchange Platform</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#25344a}
-.sidebar{position:fixed;top:0;left:0;width:245px;height:100vh;background:#183b35;color:white;padding:24px 15px}
-.brand{font-size:23px;font-weight:bold;margin:8px 8px 35px}
-.brand span{color:#73dfb1}
-.nav{display:block;width:100%;padding:14px;border:0;background:none;color:#d8e9e3;text-align:left;border-radius:8px;margin:7px 0;cursor:pointer;font-size:15px}
-.nav:hover,.nav.active{background:#2d6254;color:white}
-.main{margin-left:245px;padding:30px}
-.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:25px}
-.top h1{margin:0;font-size:27px}
-.muted{color:#8291a2;font-size:13px;margin-top:7px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
-.stat,.panel{background:white;border-radius:12px;padding:22px;box-shadow:0 3px 15px #1b365010}
-.stat p{color:#8291a3;margin:0 0 12px}
-.stat h2{margin:0;font-size:29px;color:#205344}
-button{cursor:pointer}
-.primary{background:#208467;color:white;border:0;padding:11px 17px;border-radius:7px;font-weight:bold}
-.primary:hover{background:#17664f}
-.danger{background:#ffe9e9;color:#bd3c3c;border:0;padding:8px 10px;border-radius:6px}
-.edit{background:#e5f3ff;color:#17649c;border:0;padding:8px 10px;border-radius:6px}
-.secondary{background:#e5f4ed;color:#176b4e;border:0;padding:8px 10px;border-radius:6px}
-input,select,textarea{padding:11px;border:1px solid #dce3eb;border-radius:7px;width:100%;font-size:14px;margin:6px 0 14px;font-family:inherit}
-textarea{resize:vertical;min-height:70px}
-label{font-size:13px;font-weight:bold;color:#526174}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:5;align-items:center;justify-content:center;padding:15px}
-.modal-box{background:white;padding:25px;border-radius:13px;width:100%;max-width:540px;max-height:90vh;overflow:auto}
-.modal-box h2{margin-top:0}
-.actions{display:flex;gap:6px;flex-wrap:wrap}
-.section{display:none}
-.section.active{display:block}
-.empty{text-align:center;padding:35px;color:#8290a3}
-.tag{display:inline-block;padding:6px 9px;border-radius:20px;font-size:12px;background:#e7f4ee;color:#21714e}
-.tag.Reserved{background:#fff2d9;color:#9b6900}
-.tag.Sold,.tag.Exchanged{background:#e8edf5;color:#526174}
-.tag.Free{background:#e4f4e9;color:#23764c}
-.search-row{display:flex;gap:10px;flex-wrap:wrap}
-.search-row input{flex:1;min-width:180px}
-.search-row select{width:190px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.item-card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 15px #1b365010}
-.item-picture{height:150px;background:#e9f4ef;display:flex;align-items:center;justify-content:center;font-size:55px}
-.item-info{padding:17px}
-.item-info h3{margin:0 0 8px}
-.item-info p{font-size:13px;color:#8190a0;line-height:1.5}
-.item-price{font-size:21px;color:#1b7354;font-weight:bold;margin:12px 0}
-.item-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.small{font-size:12px;color:#8491a0}
-.table-wrap{overflow-x:auto}
-.users-table{width:100%;border-collapse:collapse;min-width:650px}
-.users-table th,.users-table td{padding:12px;text-align:left;border-bottom:1px solid #edf0f3;font-size:13px}
-.users-table th{color:#526174;background:#f8faf9}
-.admin-note{background:#fff8df;border:1px solid #f0df9e;padding:12px;border-radius:8px;color:#735b14;font-size:13px;line-height:1.5;margin-bottom:16px}
-@media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:850px){
-.sidebar{position:relative;width:100%;height:auto;padding:12px;display:flex;flex-wrap:wrap;gap:4px}
-.brand{width:100%;margin:0 0 8px}
-.nav{width:auto;padding:10px;font-size:13px}
-.main{margin-left:0;padding:17px}
-.stats{grid-template-columns:1fr 1fr}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
 }
-@media(max-width:500px){.cards{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
-.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(135deg,#183b35,#2d6254)}
-.auth-card{width:100%;max-width:430px;background:#fff;border-radius:16px;padding:30px;box-shadow:0 15px 45px #0003}
-.auth-brand{text-align:center;font-size:27px;font-weight:bold;color:#183b35;margin-bottom:8px}
-.auth-brand span{color:#208467}
-.auth-sub{text-align:center;color:#8291a2;font-size:13px;margin:0 0 22px}
-.auth-tabs{display:flex;gap:8px;margin-bottom:18px}
-.auth-tabs button{flex:1;padding:10px;border:0;border-radius:7px;background:#edf3f0;color:#31584d;font-weight:bold}
-.auth-tabs button.active{background:#208467;color:white}
-.auth-message{font-size:13px;color:#bd3c3c;min-height:18px;margin:0 0 8px}
-.auth-note{font-size:11px;line-height:1.5;color:#8291a2;margin-top:15px}
-.user-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.user-name{font-size:13px;color:#526174}
-.logout-btn{border:0;background:#ffe9e9;color:#bd3c3c;padding:9px 12px;border-radius:7px;font-weight:bold}
-@media(max-width:500px){.auth-card{padding:22px}}
+
+body {
+    background: #f3f7f4;
+    color: #26352c;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 15px;
+    font-weight: bold;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 11px;
+    margin: 7px 0 14px;
+    border: 1px solid #ccd8ce;
+    border-radius: 7px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.primary {
+    background: #16834b;
+    color: white;
+}
+
+.secondary {
+    background: #e1eee5;
+    color: #16834b;
+}
+
+.danger {
+    background: #d9534f;
+    color: white;
+}
+
+header {
+    background: #176b40;
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h2 {
+    font-size: 23px;
+}
+
+nav {
+    background: white;
+    padding: 12px 5%;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 7px #00000012;
+}
+
+nav button {
+    background: transparent;
+    color: #31513d;
+}
+
+nav button:hover {
+    background: #e4f2e8;
+}
+
+main {
+    padding: 25px 5%;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+h2.section-title {
+    margin-bottom: 18px;
+    color: #176b40;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 17px;
+    box-shadow: 0 3px 12px #0000000c;
+}
+
+.item-card img {
+    width: 100%;
+    height: 165px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    background: #e6eee8;
+}
+
+.item-card h3 {
+    margin-bottom: 8px;
+}
+
+.item-card p {
+    margin: 6px 0;
+    color: #627267;
+    font-size: 14px;
+}
+
+.item-card button {
+    margin-top: 9px;
+    margin-right: 4px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.stat {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 5px solid #16834b;
+}
+
+.stat h3 {
+    color: #16834b;
+    font-size: 27px;
+    margin-top: 8px;
+}
+
+.form-box {
+    background: white;
+    max-width: 480px;
+    margin: 45px auto;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px #00000012;
+}
+
+.form-box h2 {
+    text-align: center;
+    color: #176b40;
+    margin-bottom: 20px;
+}
+
+.form-box button {
+    width: 100%;
+    margin-top: 7px;
+}
+
+.form-box p {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.form-box a {
+    color: #16834b;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    margin-top: 15px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #e6eee8;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    background: #176b40;
+    color: white;
+}
+
+.status {
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #fff1c9;
+    color: #8b6500;
+    font-size: 12px;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: #0009;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 10;
+}
+
+.modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-content h2 {
+    color: #176b40;
+    margin-bottom: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #718078;
+}
+
+@media(max-width:600px) {
+    header {
+        align-items: flex-start;
+    }
+
+    nav {
+        gap: 3px;
+    }
+
+    nav button {
+        font-size: 12px;
+        padding: 9px;
+    }
+
+    main {
+        padding: 18px 4%;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+}
 </style>
 </head>
+
 <body>
 
-<div class="auth-screen" id="authScreen">
-  <div class="auth-card">
-    <div class="auth-brand">♻ Campus<span>Swap</span></div>
-    <p class="auth-sub">Student School Supply Exchange Platform</p>
-    <div class="auth-tabs">
-      <button type="button" id="showLogin" class="active" onclick="showAuthForm('login')">Login</button>
-      <button type="button" id="showRegister" onclick="showAuthForm('register')">Register</button>
+<section id="authSection">
+    <div class="form-box" id="loginBox">
+        <h2>CampusSwap Login</h2>
+
+        <form id="loginForm">
+            <label>Email</label>
+            <input type="email" id="loginEmail" required>
+
+            <label>Password</label>
+            <input type="password" id="loginPassword" required>
+
+            <button class="primary" type="submit">Login</button>
+        </form>
+
+        <p>Don't have an account?
+            <a onclick="showRegister()">Register</a>
+        </p>
     </div>
-    <form id="loginForm">
-      <label>Email Address</label>
-      <input id="loginEmail" type="email" required placeholder="Enter your email">
-      <label>Password</label>
-      <input id="loginPassword" type="password" required placeholder="Enter your password">
-      <p class="auth-message" id="loginMessage"></p>
-      <button class="primary" type="submit" style="width:100%">Login</button>
-    </form>
-    <form id="registerForm" style="display:none">
-      <label>Full Name</label>
-      <input id="registerName" required maxlength="60" placeholder="Enter your full name">
-      <label>Email Address</label>
-      <input id="registerEmail" type="email" required placeholder="Enter your email">
-      <label>Password</label>
-      <input id="registerPassword" type="password" required minlength="6" placeholder="At least 6 characters">
-      <label>Confirm Password</label>
-      <input id="confirmPassword" type="password" required minlength="6" placeholder="Re-enter your password">
-      <p class="auth-message" id="registerMessage"></p>
-      <button class="primary" type="submit" style="width:100%">Create Account</button>
-    </form>
-    <p class="auth-note"><strong>Demo admin login:</strong><br>Email: admin@campusswap.com<br>Password: admin123<br><br>Demo account system only. Account information is saved in this browser and is not suitable for real passwords or private information.</p>
-  </div>
-</div>
 
-<div id="appShell" style="display:none">
-<aside class="sidebar">
-<div class="brand">♻ Campus<span>Swap</span></div>
-<button class="nav active" data-page="dashboard">▦ Dashboard</button>
-<button class="nav" data-page="browse">⌕ Browse Items</button>
-<button class="nav" data-page="myitems">▣ My Listings</button>
-<button class="nav" data-page="exchanges">⇄ Exchanges</button>
-<button class="nav" data-page="users" id="usersNav" style="display:none">♙ Users / Login Activity</button>
-<button class="nav" data-page="about">ⓘ About</button>
-</aside>
+    <div class="form-box hidden" id="registerBox">
+        <h2>Create Account</h2>
 
-<main class="main">
-<header class="top">
-<div>
-<h1 id="pageTitle">Dashboard</h1>
-<p class="muted">Student School Supply Exchange Platform</p>
-</div>
-<div class="user-tools">
-<span class="user-name" id="loggedInUser"></span>
-<button class="logout-btn" onclick="logout()">Logout</button>
-<span id="today"></span>
-</div>
+        <form id="registerForm">
+            <label>Full Name</label>
+            <input type="text" id="regName" required>
+
+            <label>Email</label>
+            <input type="email" id="regEmail" required>
+
+            <label>Password</label>
+            <input type="password" id="regPassword" minlength="6" required>
+
+            <label>Confirm Password</label>
+            <input type="password" id="regConfirm" required>
+
+            <button class="primary" type="submit">Register</button>
+        </form>
+
+        <p>Already have an account?
+            <a onclick="showLogin()">Login</a>
+        </p>
+    </div>
+</section>
+
+<div id="appSection" class="hidden">
+
+<header>
+    <h2>🌱 CampusSwap</h2>
+    <div>
+        Welcome, <strong id="userName"></strong>
+        <button class="danger" onclick="logout()">Logout</button>
+    </div>
 </header>
 
-<section id="dashboard" class="section active">
-<div class="stats">
-<div class="stat"><p>Total Listings</p><h2 id="totalItems">0</h2></div>
-<div class="stat"><p>Available Items</p><h2 id="availableItems">0</h2></div>
-<div class="stat"><p>Reserved Items</p><h2 id="reservedItems">0</h2></div>
-<div class="stat"><p>Completed Exchanges</p><h2 id="completedItems">0</h2></div>
-</div>
-<div class="panel">
-<div class="top">
-<div><h3>Welcome to CampusSwap!</h3>
-<p class="muted">Buy, sell, give away, or exchange school supplies with fellow students.</p></div>
-<button class="primary" onclick="openForm()">+ Post an Item</button>
-</div>
-</div>
-<div class="panel">
-<h3>Latest Listings</h3>
-<div class="cards" id="latestItems"></div>
-</div>
+<nav id="navigation">
+    <button onclick="showPage('dashboard')">Dashboard</button>
+    <button onclick="showPage('browse')">Browse Items</button>
+    <button onclick="showPage('listings')">My Listings</button>
+    <button onclick="showPage('transactions')">My Transactions</button>
+    <button onclick="showPage('post')">Post Item</button>
+    <button id="adminNav" class="hidden" onclick="showPage('admin')">Admin Dashboard</button>
+</nav>
+
+<main>
+
+<section id="dashboard" class="page active">
+    <h2 class="section-title">Student Dashboard</h2>
+
+    <p>Welcome to CampusSwap! Buy, sell, and exchange school supplies with other students.</p>
+
+    <div class="stats">
+        <div class="stat">
+            Total Items
+            <h3 id="totalItems">0</h3>
+        </div>
+
+        <div class="stat">
+            My Listings
+            <h3 id="myItems">0</h3>
+        </div>
+
+        <div class="stat">
+            My Transactions
+            <h3 id="myTransactions">0</h3>
+        </div>
+    </div>
 </section>
 
-<section id="browse" class="section">
-<div class="panel">
-<h3>Browse School Supplies</h3>
-<div class="search-row">
-<input id="searchInput" placeholder="Search items..." oninput="renderBrowse()">
-<select id="categoryFilter" onchange="renderBrowse()">
-<option value="">All Categories</option>
-<option>Books</option><option>Notebooks</option><option>Uniforms</option>
-<option>Calculators</option><option>Stationery</option><option>School Bags</option><option>Others</option>
-</select>
-<select id="statusFilter" onchange="renderBrowse()">
-<option value="">All Statuses</option><option>Available</option><option>Reserved</option>
-<option>Sold</option><option>Exchanged</option>
-</select>
-</div>
-</div>
-<div class="cards" id="browseItems"></div>
-</section>
-  <section id="myitems" class="section">
-<div class="panel">
-<div class="top">
-<div><h3>My Listings</h3><p class="muted">Manage items you have posted</p></div>
-<button class="primary" onclick="openForm()">+ Post an Item</button>
-</div>
-<input id="mySearch" placeholder="Search your listings..." oninput="renderMyItems()">
-<div class="cards" id="myItemCards"></div>
-</div>
+<section id="browse" class="page">
+    <h2 class="section-title">Browse School Supplies</h2>
+
+    <input type="search" id="searchItems"
+        placeholder="Search items..." oninput="renderItems()">
+
+    <select id="categoryFilter" onchange="renderItems()">
+        <option value="">All Categories</option>
+        <option>Books</option>
+        <option>Notebooks</option>
+        <option>Writing Materials</option>
+        <option>Electronics</option>
+        <option>School Supplies</option>
+        <option>Others</option>
+    </select>
+
+    <div class="grid" id="itemsContainer"></div>
 </section>
 
-<section id="exchanges" class="section">
-<div class="panel">
-<h3>Exchange Management</h3>
-<p class="muted">View item status and manage your own listings.</p>
-<div style="overflow-x:auto">
-<table class="users-table">
-<thead>
-<tr>
-<th>Item</th><th>Seller</th><th>Type</th><th>Price</th><th>Status</th><th>Update Status</th>
-</tr>
-</thead>
-<tbody id="exchangeRows"></tbody>
-</table>
-</div>
-</div>
+<section id="listings" class="page">
+    <h2 class="section-title">My Listings</h2>
+    <button class="primary" onclick="showPage('post')">+ Post New Item</button>
+    <div class="grid" id="myListingsContainer"></div>
 </section>
 
-<section id="users" class="section">
-<div class="admin-note">
-<strong>Admin view:</strong> This page displays accounts and login records saved in this browser only. It is a demonstration feature, not a secure online admin system.
-</div>
-<div class="stats">
-<div class="stat"><p>Registered Users</p><h2 id="registeredCount">0</h2></div>
-<div class="stat"><p>Login Records</p><h2 id="loginCount">0</h2></div>
-</div>
-<div class="panel">
-<h3>Registered Accounts</h3>
-<p class="muted">List of users who created a CampusSwap account.</p>
-<div class="table-wrap">
-<table class="users-table">
-<thead>
-<tr><th>Full Name</th><th>Email Address</th><th>Account Created</th><th>Role</th></tr>
-</thead>
-<tbody id="registeredUsersRows"></tbody>
-</table>
-</div>
-</div>
-<div class="panel" style="margin-top:18px">
-<h3>Login Activity</h3>
-<p class="muted">Recent successful logins and logouts recorded in this browser.</p>
-<div class="table-wrap">
-<table class="users-table">
-<thead>
-<tr><th>User</th><th>Email</th><th>Activity</th><th>Date &amp; Time</th></tr>
-</thead>
-<tbody id="loginActivityRows"></tbody>
-</table>
-</div>
-</div>
+<section id="post" class="page">
+    <h2 class="section-title">Post a School Item</h2>
+
+    <div class="card">
+        <form id="itemForm">
+            <input type="hidden" id="editItemId">
+
+            <label>Item Name</label>
+            <input id="itemName" required>
+
+            <label>Category</label>
+            <select id="itemCategory" required>
+                <option value="">Select Category</option>
+                <option>Books</option>
+                <option>Notebooks</option>
+                <option>Writing Materials</option>
+                <option>Electronics</option>
+                <option>School Supplies</option>
+                <option>Others</option>
+            </select>
+
+            <label>Description</label>
+            <textarea id="itemDescription" required></textarea>
+
+            <label>Condition</label>
+            <select id="itemCondition" required>
+                <option>Brand New</option>
+                <option>Like New</option>
+                <option>Good</option>
+                <option>Fair</option>
+            </select>
+
+            <label>Transaction Type</label>
+            <select id="itemType" required>
+                <option value="Exchange">Exchange Only</option>
+                <option value="Sale">For Sale</option>
+                <option value="Both">Exchange or Sale</option>
+            </select>
+
+            <label>Price (₱) - Enter 0 if not for sale</label>
+            <input type="number" id="itemPrice" min="0" value="0">
+
+            <label>Photo URL (optional)</label>
+            <input type="url" id="itemImage"
+                placeholder="https://example.com/photo.jpg">
+
+            <button class="primary" type="submit">Save Item</button>
+        </form>
+    </div>
 </section>
 
-<section id="about" class="section">
-<div class="panel">
-<h3>About CampusSwap</h3>
-<p>CampusSwap is a web-based student school supply exchange platform designed to help students buy, sell, give away, and exchange school supplies.</p>
-<p>Students can post available items, browse listings, and manage their own posted items.</p>
-<h3>Our Purpose</h3>
-<p>To promote affordability, reuse, and cooperation among students through a simple online platform.</p>
-</div>
+<section id="transactions" class="page">
+    <h2 class="section-title">My Transactions</h2>
+
+    <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Item</th>
+                    <th>Other Student</th>
+                    <th>Offer</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="transactionsBody"></tbody>
+        </table>
+    </div>
+</section>
+
+<section id="admin" class="page">
+    <h2 class="section-title">Admin Dashboard</h2>
+
+    <div class="stats">
+        <div class="stat">Registered Users
+            <h3 id="adminUsers">0</h3>
+        </div>
+
+        <div class="stat">Posted Items
+            <h3 id="adminItems">0</h3>
+        </div>
+
+        <div class="stat">Transactions
+            <h3 id="adminTransactions">0</h3>
+        </div>
+    </div>
+
+    <h3>Registered Students</h3>
+    <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Email</th></tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+        </table>
+    </div>
+
+    <h3 style="margin-top:25px">All Posted Items</h3>
+    <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr><th>Item</th><th>Owner</th><th>Type</th></tr>
+            </thead>
+            <tbody id="adminItemsBody"></tbody>
+        </table>
+    </div>
+
+    <h3 style="margin-top:25px">All Transactions</h3>
+    <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr><th>Type</th><th>Item</th><th>Requester</th><th>Status</th></tr>
+            </thead>
+            <tbody id="adminTransactionsBody"></tbody>
+        </table>
+    </div>
 </section>
 
 </main>
+<footer>CampusSwap © 2026 | Student School Supply Exchange Platform</footer>
 </div>
 
-<div class="modal" id="modal">
-<div class="modal-box">
-<h2 id="formTitle">Post an Item</h2>
-<form id="itemForm">
-<div class="form-grid">
-<div>
-<label>Item Name</label>
-<input name="name" required placeholder="e.g. Mathematics Book">
-</div>
-<div>
-<label>Category</label>
-<select name="category" required>
-<option value="">Select Category</option>
-<option>Books</option><option>Notebooks</option><option>Uniforms</option>
-<option>Calculators</option><option>Stationery</option><option>School Bags</option><option>Others</option>
-</select>
-</div>
-<div>
-<label>Condition</label>
-<select name="condition" required>
-<option value="">Select Condition</option>
-<option>Brand New</option><option>Like New</option><option>Good</option><option>Fair</option>
-</select>
-</div>
-<div>
-<label>Listing Type</label>
-<select name="type" required>
-<option value="">Select Type</option>
-<option>For Sale</option><option>Free</option><option>For Exchange</option>
-</select>
-</div>
-<div>
-<label>Price (₱)</label>
-<input name="price" type="number" min="0" step="0.01" value="0">
-</div>
-<div>
-<label>Emoji / Icon</label>
-<input name="emoji" maxlength="5" placeholder="📚">
-</div>
-</div>
-<label>Seller Name</label>
-<input name="seller" required placeholder="Your name">
-<label>Description</label>
-<textarea name="description" required placeholder="Describe your item..."></textarea>
-<div class="actions">
-<button class="primary" type="submit">Save Listing</button>
-<button type="button" class="danger" onclick="closeForm()">Cancel</button>
-</div>
-</form>
-</div>
-</div>
+<div class="modal" id="requestModal">
+    <div class="modal-content">
+        <h2 id="requestTitle">Request Item</h2>
 
+        <form id="requestForm">
+            <input type="hidden" id="requestItemId">
+            <input type="hidden" id="requestType">
+
+            <div id="offerArea">
+                <label>Choose your item to offer</label>
+                <select id="offerItem"></select>
+            </div>
+
+            <div id="buyArea" class="hidden">
+                <p>Send a purchase request for this item.</p>
+            </div>
+
+            <label>Message (optional)</label>
+            <textarea id="requestMessage"></textarea>
+
+            <button class="primary" type="submit">Send Request</button>
+            <button type="button" onclick="closeRequest()">Cancel</button>
+        </form>
+    </div>
+</div>
 <script>
-const load=()=>JSON.parse(localStorage.getItem("campus_items")||"[]");
-const save=data=>localStorage.setItem("campus_items",JSON.stringify(data));
-const loadUsers=()=>JSON.parse(localStorage.getItem("campus_users")||"[]");
-const saveUsers=data=>localStorage.setItem("campus_users",JSON.stringify(data));
-const loadActivity=()=>JSON.parse(localStorage.getItem("campus_login_activity")||"[]");
-const saveActivity=data=>localStorage.setItem("campus_login_activity",JSON.stringify(data));
 
-const ADMIN_EMAIL="admin@campusswap.com";
-const ADMIN_PASSWORD="admin123";
+// ===============================
+// DATABASE (LOCAL STORAGE)
+// ===============================
 
-function ensureAdminAccount(){
-  const users=loadUsers();
-  if(!users.some(u=>u.email===ADMIN_EMAIL)){
+const getData = (key) => {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || [];
+    } catch {
+        return [];
+    }
+};
+
+const saveData = (key, data) => {
+    localStorage.setItem(key, JSON.stringify(data));
+};
+
+let users = getData("campus_users");
+let items = getData("campus_items");
+let transactions = getData("campus_transactions");
+let currentUser = null;
+
+// DEMO ADMIN ACCOUNT
+const ADMIN_EMAIL = "admin@campusswap.com";
+const ADMIN_PASSWORD = "admin123";
+
+if (!users.some(u => u.email === ADMIN_EMAIL)) {
     users.push({
-      id:"campusswap-admin",
-      name:"CampusSwap Administrator",
-      email:ADMIN_EMAIL,
-      password:ADMIN_PASSWORD,
-      role:"admin",
-      createdAt:new Date().toISOString()
+        name: "CampusSwap Admin",
+        email: ADMIN_EMAIL,
+        password: ADMIN_PASSWORD,
+        role: "admin"
     });
-    saveUsers(users);
-  }
+    saveData("campus_users", users);
 }
 
-ensureAdminAccount();
+// ===============================
+// AUTHENTICATION
+// ===============================
 
-let currentUser=null;
-let items=load();
-let editingId=null;
-
-const makeId=()=>Date.now().toString()+Math.random().toString(16).slice(2,6);
-
-const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
-}[c]));
-
-document.getElementById("today").textContent=new Date().toLocaleDateString();
-
-function showAuthForm(which){
-  const login=which==="login";
-
-  document.getElementById("loginForm").style.display=login?"block":"none";
-  document.getElementById("registerForm").style.display=login?"none":"block";
-
-  document.getElementById("showLogin").classList.toggle("active",login);
-  document.getElementById("showRegister").classList.toggle("active",!login);
-
-  document.getElementById("loginMessage").textContent="";
-  document.getElementById("registerMessage").textContent="";
+function showLogin() {
+    document.getElementById("loginBox").classList.remove("hidden");
+    document.getElementById("registerBox").classList.add("hidden");
 }
 
-function recordActivity(user,activity){
-  const records=loadActivity();
-
-  records.unshift({
-    id:makeId(),
-    name:user.name,
-    email:user.email,
-    activity:activity,
-    at:new Date().toISOString()
-  });
-
-  saveActivity(records.slice(0,300));
+function showRegister() {
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("registerBox").classList.remove("hidden");
 }
 
-function enterApp(user){
-  currentUser=user;
+document.getElementById("registerForm").addEventListener("submit", function(e) {
+    e.preventDefault();
 
-  recordActivity(user,"Login");
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const password = document.getElementById("regPassword").value;
+    const confirm = document.getElementById("regConfirm").value;
 
-  document.getElementById("authScreen").style.display="none";
-  document.getElementById("appShell").style.display="block";
+    users = getData("campus_users");
 
-  document.getElementById("loggedInUser").textContent=
-    "Logged in: "+user.name+(user.role==="admin"?" (Admin)":"");
+    if (password.length < 6) {
+        alert("Password must be at least 6 characters.");
+        return;
+    }
 
-  document.getElementById("usersNav").style.display=
-    user.role==="admin"?"block":"none";
+    if (password !== confirm) {
+        alert("Passwords do not match.");
+        return;
+    }
 
-  if(user.role!=="admin" && document.getElementById("users").classList.contains("active")){
-    document.getElementById("users").classList.remove("active");
-    document.getElementById("dashboard").classList.add("active");
-  }
+    if (users.some(u => u.email === email)) {
+        alert("Email already registered.");
+        return;
+    }
 
-  refresh();
-}
+    users.push({
+        name: name,
+        email: email,
+        password: password,
+        role: "student"
+    });
 
-function logout(){
-  if(currentUser){
-    recordActivity(currentUser,"Logout");
-  }
+    saveData("campus_users", users);
 
-  currentUser=null;
-
-  document.getElementById("appShell").style.display="none";
-  document.getElementById("authScreen").style.display="flex";
-
-  document.getElementById("loginForm").reset();
-  document.getElementById("loginMessage").textContent="";
-
-  showAuthForm("login");
-}
-  document.getElementById("registerForm").onsubmit=e=>{
-  e.preventDefault();
-
-  const name=document.getElementById("registerName").value.trim();
-  const email=document.getElementById("registerEmail").value.trim().toLowerCase();
-  const password=document.getElementById("registerPassword").value;
-  const confirm=document.getElementById("confirmPassword").value;
-  const message=document.getElementById("registerMessage");
-
-  if(password.length<6){
-    message.textContent="Password must be at least 6 characters.";
-    return;
-  }
-
-  if(password!==confirm){
-    message.textContent="Passwords do not match.";
-    return;
-  }
-
-  const users=loadUsers();
-
-  if(users.some(u=>u.email===email)){
-    message.textContent="This email is already registered. Please log in.";
-    return;
-  }
-
-  const user={
-    id:makeId(),
-    name:name,
-    email:email,
-    password:password,
-    role:"student",
-    createdAt:new Date().toISOString()
-  };
-
-  users.push(user);
-  saveUsers(users);
-
-  e.target.reset();
-
-  alert("Registration successful! You can now log in.");
-
-  showAuthForm("login");
-  document.getElementById("loginEmail").value=email;
-};
-
-document.getElementById("loginForm").onsubmit=e=>{
-  e.preventDefault();
-
-  const email=document.getElementById("loginEmail").value.trim().toLowerCase();
-  const password=document.getElementById("loginPassword").value;
-
-  const user=loadUsers().find(u=>u.email===email&&u.password===password);
-
-  if(!user){
-    document.getElementById("loginMessage").textContent="Incorrect email or password.";
-    return;
-  }
-
-  e.target.reset();
-  enterApp(user);
-};
-
-document.querySelectorAll(".nav").forEach(btn=>{
-  btn.onclick=()=>{
-    document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
-    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
-
-    btn.classList.add("active");
-
-    document.getElementById(btn.dataset.page).classList.add("active");
-
-    document.getElementById("pageTitle").textContent=btn.textContent.trim();
-
-    refresh();
-  };
+    alert("Registration successful! You can now login.");
+    this.reset();
+    showLogin();
 });
 
-function openForm(id=null){
-  editingId=id;
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+    e.preventDefault();
 
-  const form=document.getElementById("itemForm");
-  form.reset();
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
 
-  if(!id && currentUser){
-    form.elements.seller.value=currentUser.name;
-  }
+    users = getData("campus_users");
 
-  document.getElementById("formTitle").textContent=
-    id?"Edit Listing":"Post an Item";
-
-  if(id){
-    const item=items.find(x=>x.id===id && x.ownerEmail===currentUser.email);
-
-    if(!item){
-      alert("You can only edit your own listings.");
-      return;
-    }
-
-    Object.keys(item).forEach(key=>{
-      if(form.elements[key]){
-        form.elements[key].value=item[key];
-      }
-    });
-  }
-
-  document.getElementById("modal").style.display="flex";
-}
-
-function closeForm(){
-  document.getElementById("modal").style.display="none";
-}
-
-document.getElementById("itemForm").onsubmit=e=>{
-  e.preventDefault();
-
-  const data=Object.fromEntries(new FormData(e.target).entries());
-
-  if(data.type==="Free"){
-    data.price="0";
-  }
-
-  const price=Number(data.price);
-
-  if(!Number.isFinite(price)||price<0){
-    alert("Please enter a valid price.");
-    return;
-  }
-
-  if(editingId){
-    const i=items.findIndex(x=>
-      x.id===editingId && x.ownerEmail===currentUser.email
+    const user = users.find(u =>
+        u.email === email && u.password === password
     );
 
-    if(i<0){
-      alert("You can only edit your own listings.");
-      return;
+    if (!user) {
+        alert("Invalid email or password.");
+        return;
     }
 
-    items[i]={...items[i],...data};
+    currentUser = user;
 
-  }else{
-    items.unshift({
-      id:makeId(),
-      ...data,
-      ownerEmail:currentUser.email,
-      status:"Available",
-      created:new Date().toISOString()
+    // RECORD LOGIN ACTIVITY
+    let logs = getData("campus_logs");
+
+    logs.push({
+        email: user.email,
+        name: user.name,
+        action: "Login",
+        date: new Date().toLocaleString()
     });
-  }
 
-  save(items);
-  closeForm();
-  refresh();
-};
+    saveData("campus_logs", logs);
 
-function removeItem(id){
-  const item=items.find(x=>x.id===id);
+    document.getElementById("authSection").classList.add("hidden");
+    document.getElementById("appSection").classList.remove("hidden");
 
-  if(!item || item.ownerEmail!==currentUser.email){
-    alert("You can only delete your own listings.");
-    return;
-  }
+    document.getElementById("userName").textContent = user.name;
 
-  if(!confirm("Delete this listing?")){
-    return;
-  }
+    if (user.role === "admin") {
+        document.getElementById("adminNav").classList.remove("hidden");
+    } else {
+        document.getElementById("adminNav").classList.add("hidden");
+    }
 
-  items=items.filter(x=>x.id!==id);
+    this.reset();
 
-  save(items);
-  refresh();
+    refreshAll();
+    showPage("dashboard");
+});
+
+function logout() {
+    if (!currentUser) return;
+
+    let logs = getData("campus_logs");
+
+    logs.push({
+        email: currentUser.email,
+        name: currentUser.name,
+        action: "Logout",
+        date: new Date().toLocaleString()
+    });
+
+    saveData("campus_logs", logs);
+
+    currentUser = null;
+
+    document.getElementById("appSection").classList.add("hidden");
+    document.getElementById("authSection").classList.remove("hidden");
+
+    showLogin();
 }
 
-function changeStatus(id,status){
-  const item=items.find(x=>x.id===id);
+// ===============================
+// PAGE NAVIGATION
+// ===============================
 
-  if(!item || item.ownerEmail!==currentUser.email){
-    alert("You can only update the status of your own listings.");
-    refresh();
-    return;
-  }
+function showPage(pageId) {
+    if (!currentUser) return;
 
-  item.status=status;
+    if (pageId === "admin" && currentUser.role !== "admin") {
+        alert("Admin access only.");
+        return;
+    }
 
-  save(items);
-  refresh();
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(pageId).classList.add("active");
+
+    refreshAll();
+
+    if (pageId === "browse") renderItems();
+    if (pageId === "listings") renderMyListings();
+    if (pageId === "transactions") renderTransactions();
+    if (pageId === "admin") renderAdmin();
 }
 
-function priceText(item){
-  return item.type==="Free"
-    ?"FREE"
-    :item.type==="For Exchange"
-    ?"Exchange offer"
-    :"₱"+Number(item.price).toLocaleString("en-PH");
-}
+// ===============================
+// ITEM MANAGEMENT
+// ===============================
 
-function card(item,owner=false){
-  return `
-  <article class="item-card">
-    <div class="item-picture">${safe(item.emoji||"📦")}</div>
+document.getElementById("itemForm").addEventListener("submit", function(e) {
+    e.preventDefault();
 
-    <div class="item-info">
-      <span class="tag ${safe(item.status)}">${safe(item.status)}</span>
+    if (!currentUser) return;
 
-      <h3>${safe(item.name)}</h3>
+    items = getData("campus_items");
 
-      <div class="small">
-        ${safe(item.category)} · ${safe(item.condition)}
-      </div>
+    const editId = document.getElementById("editItemId").value;
 
-      <div class="item-price">${priceText(item)}</div>
+    const item = {
+        id: editId || Date.now().toString(),
+        name: document.getElementById("itemName").value.trim(),
+        category: document.getElementById("itemCategory").value,
+        description: document.getElementById("itemDescription").value.trim(),
+        condition: document.getElementById("itemCondition").value,
+        type: document.getElementById("itemType").value,
+        price: Number(document.getElementById("itemPrice").value) || 0,
+        image: document.getElementById("itemImage").value.trim(),
+        ownerEmail: currentUser.email,
+        ownerName: currentUser.name,
+        date: new Date().toLocaleString()
+    };
 
-      <p>${safe(item.description)}</p>
+    if (editId) {
+        const index = items.findIndex(i =>
+            i.id === editId && i.ownerEmail === currentUser.email
+        );
 
-      <div class="item-footer">
-        <span class="small">Posted by ${safe(item.seller)}</span>
-
-        ${
-          owner
-          ?`
-          <div class="actions">
-            <button class="edit" onclick="openForm('${item.id}')">Edit</button>
-            <button class="danger" onclick="removeItem('${item.id}')">Delete</button>
-          </div>
-          `
-          :`
-          <button class="secondary" onclick="alert('Demo platform: Contact and exchange arrangements should be made through a trusted, school-approved channel.')">
-            View Interest
-          </button>
-          `
+        if (index === -1) {
+            alert("You cannot edit this item.");
+            return;
         }
-      </div>
-    </div>
-  </article>
-  `;
+
+        items[index] = item;
+        alert("Item updated successfully!");
+    } else {
+        items.push(item);
+        alert("Item posted successfully!");
+    }
+
+    saveData("campus_items", items);
+
+    this.reset();
+    document.getElementById("editItemId").value = "";
+
+    showPage("listings");
+});
+
+function renderItems() {
+    items = getData("campus_items");
+
+    const container = document.getElementById("itemsContainer");
+    const search = document.getElementById("searchItems").value.toLowerCase();
+    const category = document.getElementById("categoryFilter").value;
+
+    const filtered = items.filter(item => {
+        const matchesSearch =
+            item.name.toLowerCase().includes(search) ||
+            item.description.toLowerCase().includes(search);
+
+        const matchesCategory =
+            !category || item.category === category;
+
+        return matchesSearch && matchesCategory;
+    });
+
+    container.innerHTML = "";
+
+    if (filtered.length === 0) {
+        container.innerHTML = "<p>No items found.</p>";
+        return;
+    }
+
+    filtered.forEach(item => {
+        const image = item.image ||
+            "https://placehold.co/400x250?text=School+Supply";
+
+        const isOwner = currentUser.email === item.ownerEmail;
+
+        const canBuy = item.type === "Sale" || item.type === "Both";
+        const canExchange = item.type === "Exchange" || item.type === "Both";
+
+        container.innerHTML += `
+            <div class="card item-card">
+                <img src="${escapeHTML(image)}"
+                     onerror="this.src='https://placehold.co/400x250?text=No+Image'">
+
+                <h3>${escapeHTML(item.name)}</h3>
+
+                <p>Category: ${escapeHTML(item.category)}</p>
+                <p>Condition: ${escapeHTML(item.condition)}</p>
+                <p>Type: ${escapeHTML(item.type)}</p>
+                <p>Owner: ${escapeHTML(item.ownerName)}</p>
+                <p>${escapeHTML(item.description)}</p>
+
+                <strong>${item.price > 0 ? "₱" + item.price.toLocaleString("en-PH") : "No price"}</strong>
+                <br>
+
+                ${!isOwner && canBuy ?
+                    `<button class="primary"
+                        onclick="openRequest('${item.id}','Buy')">
+                        Buy
+                    </button>` : ""}
+
+                ${!isOwner && canExchange ?
+                    `<button class="secondary"
+                        onclick="openRequest('${item.id}','Exchange')">
+                        Exchange
+                    </button>` : ""}
+
+                ${isOwner ? "<p><strong>Your Item</strong></p>" : ""}
+            </div>
+        `;
+    });
 }
 
-function renderBrowse(){
-  const q=(document.getElementById("searchInput").value||"").toLowerCase();
-  const cat=document.getElementById("categoryFilter").value;
-  const status=document.getElementById("statusFilter").value;
+function renderMyListings() {
+    items = getData("campus_items");
 
-  const results=items.filter(i=>
-    (i.name+" "+i.description+" "+i.category).toLowerCase().includes(q)
-    &&(!cat||i.category===cat)
-    &&(!status||i.status===status)
-  );
+    const container = document.getElementById("myListingsContainer");
 
-  document.getElementById("browseItems").innerHTML=
-    results.map(i=>card(i)).join("")
-    ||'<div class="panel empty">No matching items found.</div>';
+    const mine = items.filter(i =>
+        i.ownerEmail === currentUser.email
+    );
+
+    container.innerHTML = "";
+
+    if (mine.length === 0) {
+        container.innerHTML = "<p>You have not posted any items yet.</p>";
+        return;
+    }
+
+    mine.forEach(item => {
+        container.innerHTML += `
+            <div class="card item-card">
+                <img src="${escapeHTML(item.image || "https://placehold.co/400x250?text=No+Image")}"
+                     onerror="this.src='https://placehold.co/400x250?text=No+Image'">
+
+                <h3>${escapeHTML(item.name)}</h3>
+                <p>${escapeHTML(item.description)}</p>
+                <p>Type: ${escapeHTML(item.type)}</p>
+                <p>Price: ₱${item.price}</p>
+
+                <button class="secondary"
+                    onclick="editItem('${item.id}')">
+                    Edit
+                </button>
+
+                <button class="danger"
+                    onclick="deleteItem('${item.id}')">
+                    Delete
+                </button>
+            </div>
+        `;
+    });
 }
 
-function renderMyItems(){
-  const q=(document.getElementById("mySearch").value||"").toLowerCase();
+function editItem(id) {
+    items = getData("campus_items");
 
-  const results=items.filter(i=>
-    i.ownerEmail===currentUser.email &&
-    i.name.toLowerCase().includes(q)
-  );
+    const item = items.find(i =>
+        i.id === id && i.ownerEmail === currentUser.email
+    );
 
-  document.getElementById("myItemCards").innerHTML=
-    results.map(i=>card(i,true)).join("")
-    ||'<div class="empty">No listings found. Post your first item!</div>';
+    if (!item) return;
+
+    document.getElementById("editItemId").value = item.id;
+    document.getElementById("itemName").value = item.name;
+    document.getElementById("itemCategory").value = item.category;
+    document.getElementById("itemDescription").value = item.description;
+    document.getElementById("itemCondition").value = item.condition;
+    document.getElementById("itemType").value = item.type;
+    document.getElementById("itemPrice").value = item.price;
+    document.getElementById("itemImage").value = item.image;
+
+    showPage("post");
 }
 
-function renderExchanges(){
-  document.getElementById("exchangeRows").innerHTML=items.map(i=>`
-    <tr>
-      <td>${safe(i.name)}</td>
-      <td>${safe(i.seller)}</td>
-      <td>${safe(i.type)}</td>
-      <td>${priceText(i)}</td>
-      <td><span class="tag ${safe(i.status)}">${safe(i.status)}</span></td>
-      <td>
-        <select ${i.ownerEmail===currentUser.email?"":"disabled"}
-          onchange="changeStatus('${i.id}',this.value)">
-          ${
-            ["Available","Reserved","Sold","Exchanged"].map(s=>
-              `<option ${i.status===s?"selected":""}>${s}</option>`
-            ).join("")
-          }
-        </select>
-      </td>
-    </tr>
-  `).join("")
-  ||'<tr><td colspan="6" class="empty">No listings available.</td></tr>';
+function deleteItem(id) {
+    if (!confirm("Are you sure you want to delete this item?")) return;
+
+    items = getData("campus_items");
+
+    items = items.filter(i =>
+        !(i.id === id && i.ownerEmail === currentUser.email)
+    );
+
+    saveData("campus_items", items);
+
+    alert("Item deleted.");
+    refreshAll();
 }
 
-function renderUsersAdmin(){
-  if(!currentUser || currentUser.role!=="admin"){
-    return;
-  }
+// ===============================
+// SAFE HTML TEXT
+// ===============================
 
-  const users=loadUsers();
-  const activity=loadActivity();
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+  // ===============================
+// BUY AND EXCHANGE REQUESTS
+// ===============================
 
-  document.getElementById("registeredCount").textContent=
-    users.filter(u=>u.role!=="admin").length;
+function openRequest(itemId, type) {
+    items = getData("campus_items");
 
-  document.getElementById("loginCount").textContent=
-    activity.filter(a=>a.activity==="Login").length;
+    const item = items.find(i => i.id === itemId);
 
-  document.getElementById("registeredUsersRows").innerHTML=
-    users.map(u=>`
-      <tr>
-        <td>${safe(u.name)}</td>
-        <td>${safe(u.email)}</td>
-        <td>${u.createdAt?new Date(u.createdAt).toLocaleString():"Earlier account"}</td>
-        <td>${u.role==="admin"?"Administrator":"Student"}</td>
-      </tr>
-    `).join("")
-    ||'<tr><td colspan="4">No registered accounts yet.</td></tr>';
+    if (!item) {
+        alert("Item not found.");
+        return;
+    }
 
-  document.getElementById("loginActivityRows").innerHTML=
-    activity.map(a=>`
-      <tr>
-        <td>${safe(a.name)}</td>
-        <td>${safe(a.email)}</td>
-        <td>${safe(a.activity)}</td>
-        <td>${new Date(a.at).toLocaleString()}</td>
-      </tr>
-    `).join("")
-    ||'<tr><td colspan="4">No login activity yet.</td></tr>';
+    if (item.ownerEmail === currentUser.email) {
+        alert("You cannot request your own item.");
+        return;
+    }
+
+    document.getElementById("requestItemId").value = itemId;
+    document.getElementById("requestType").value = type;
+
+    document.getElementById("requestTitle").textContent =
+        type === "Buy" ? "Purchase Request" : "Exchange Request";
+
+    const offerArea = document.getElementById("offerArea");
+    const buyArea = document.getElementById("buyArea");
+    const offerSelect = document.getElementById("offerItem");
+
+    if (type === "Buy") {
+        offerArea.classList.add("hidden");
+        buyArea.classList.remove("hidden");
+    } else {
+        offerArea.classList.remove("hidden");
+        buyArea.classList.add("hidden");
+
+        const myItems = items.filter(i =>
+            i.ownerEmail === currentUser.email
+        );
+
+        offerSelect.innerHTML = "";
+
+        if (myItems.length === 0) {
+            alert("Post an item first before requesting an exchange.");
+            return;
+        }
+
+        myItems.forEach(i => {
+            offerSelect.innerHTML += `
+                <option value="${i.id}">
+                    ${escapeHTML(i.name)}
+                </option>
+            `;
+        });
+    }
+
+    document.getElementById("requestMessage").value = "";
+    document.getElementById("requestModal").style.display = "flex";
 }
 
-function refresh(){
-  items=load();
-
-  const count=s=>items.filter(i=>i.status===s).length;
-
-  document.getElementById("totalItems").textContent=items.length;
-  document.getElementById("availableItems").textContent=count("Available");
-  document.getElementById("reservedItems").textContent=count("Reserved");
-
-  document.getElementById("completedItems").textContent=
-    count("Sold")+count("Exchanged");
-
-  document.getElementById("latestItems").innerHTML=
-    items.slice(0,3).map(i=>card(i)).join("")
-    ||'<div class="empty">No listings yet. Post an item to get started!</div>';
-
-  renderBrowse();
-  renderMyItems();
-  renderExchanges();
-  renderUsersAdmin();
+function closeRequest() {
+    document.getElementById("requestModal").style.display = "none";
 }
 
-// Users must log in each time the page is opened.
+document.getElementById("requestForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const itemId = document.getElementById("requestItemId").value;
+    const type = document.getElementById("requestType").value;
+    const offerId = document.getElementById("offerItem").value;
+    const message = document.getElementById("requestMessage").value.trim();
+
+    items = getData("campus_items");
+    transactions = getData("campus_transactions");
+
+    const item = items.find(i => i.id === itemId);
+
+    if (!item) {
+        alert("Item no longer exists.");
+        return;
+    }
+
+    if (item.ownerEmail === currentUser.email) {
+        alert("You cannot request your own item.");
+        return;
+    }
+
+    const offerItem = type === "Exchange"
+        ? items.find(i =>
+            i.id === offerId &&
+            i.ownerEmail === currentUser.email
+        )
+        : null;
+
+    if (type === "Exchange" && !offerItem) {
+        alert("Please select one of your own items.");
+        return;
+    }
+
+    const alreadyRequested = transactions.some(t =>
+        t.itemId === itemId &&
+        t.requesterEmail === currentUser.email &&
+        t.status === "Pending"
+    );
+
+    if (alreadyRequested) {
+        alert("You already have a pending request for this item.");
+        return;
+    }
+
+    transactions.push({
+        id: Date.now().toString(),
+        itemId: item.id,
+        itemName: item.name,
+        ownerEmail: item.ownerEmail,
+        ownerName: item.ownerName,
+
+        requesterEmail: currentUser.email,
+        requesterName: currentUser.name,
+
+        type: type,
+        offerId: offerItem ? offerItem.id : "",
+        offerName: offerItem ? offerItem.name : "",
+
+        message: message,
+        price: item.price,
+        status: "Pending",
+        date: new Date().toLocaleString()
+    });
+
+    saveData("campus_transactions", transactions);
+
+    alert("Request sent successfully!");
+
+    closeRequest();
+    this.reset();
+    refreshAll();
+});
+
+// ===============================
+// TRANSACTION MANAGEMENT
+// ===============================
+
+function renderTransactions() {
+    transactions = getData("campus_transactions");
+
+    const body = document.getElementById("transactionsBody");
+
+    const mine = transactions.filter(t =>
+        t.requesterEmail === currentUser.email ||
+        t.ownerEmail === currentUser.email
+    );
+
+    body.innerHTML = "";
+
+    if (mine.length === 0) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="6">No transactions yet.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    mine.forEach(t => {
+        const isOwner = t.ownerEmail === currentUser.email;
+        const otherPerson = isOwner
+            ? t.requesterName
+            : t.ownerName;
+
+        let action = "";
+
+        if (isOwner && t.status === "Pending") {
+            action = `
+                <button class="primary"
+                    onclick="updateTransaction('${t.id}','Accepted')">
+                    Accept
+                </button>
+
+                <button class="danger"
+                    onclick="updateTransaction('${t.id}','Rejected')">
+                    Reject
+                </button>
+            `;
+        }
+
+        if (isOwner && t.status === "Accepted") {
+            action = `
+                <button class="primary"
+                    onclick="updateTransaction('${t.id}','Completed')">
+                    Complete
+                </button>
+            `;
+        }
+
+        body.innerHTML += `
+            <tr>
+                <td>${escapeHTML(t.type)}</td>
+                <td>${escapeHTML(t.itemName)}</td>
+                <td>${escapeHTML(otherPerson)}</td>
+                <td>${escapeHTML(t.offerName || "Purchase request")}</td>
+                <td><span class="status">${escapeHTML(t.status)}</span></td>
+                <td>${action || "No action"}</td>
+            </tr>
+        `;
+    });
+}
+
+function updateTransaction(id, newStatus) {
+    transactions = getData("campus_transactions");
+
+    const transaction = transactions.find(t => t.id === id);
+
+    if (!transaction) return;
+
+    if (transaction.ownerEmail !== currentUser.email) {
+        alert("Only the item owner can update this request.");
+        return;
+    }
+
+    if (
+        newStatus === "Completed" &&
+        transaction.status !== "Accepted"
+    ) {
+        return;
+    }
+
+    transaction.status = newStatus;
+
+    saveData("campus_transactions", transactions);
+
+    alert("Transaction updated: " + newStatus);
+
+    refreshAll();
+}
+
+// ===============================
+// ADMIN DASHBOARD
+// ===============================
+
+function renderAdmin() {
+    if (!currentUser || currentUser.role !== "admin") {
+        alert("Admin access only.");
+        return;
+    }
+
+    users = getData("campus_users");
+    items = getData("campus_items");
+    transactions = getData("campus_transactions");
+
+    const students = users.filter(u => u.role !== "admin");
+
+    document.getElementById("adminUsers").textContent =
+        students.length;
+
+    document.getElementById("adminItems").textContent =
+        items.length;
+
+    document.getElementById("adminTransactions").textContent =
+        transactions.length;
+
+    const usersBody = document.getElementById("usersBody");
+
+    usersBody.innerHTML = "";
+
+    students.forEach(user => {
+        usersBody.innerHTML += `
+            <tr>
+                <td>${escapeHTML(user.name)}</td>
+                <td>${escapeHTML(user.email)}</td>
+            </tr>
+        `;
+    });
+
+    const adminItemsBody = document.getElementById("adminItemsBody");
+
+    adminItemsBody.innerHTML = "";
+
+    items.forEach(item => {
+        adminItemsBody.innerHTML += `
+            <tr>
+                <td>${escapeHTML(item.name)}</td>
+                <td>${escapeHTML(item.ownerName)}</td>
+                <td>${escapeHTML(item.type)}</td>
+            </tr>
+        `;
+    });
+
+    const adminTransactionsBody =
+        document.getElementById("adminTransactionsBody");
+
+    adminTransactionsBody.innerHTML = "";
+
+    transactions.forEach(t => {
+        adminTransactionsBody.innerHTML += `
+            <tr>
+                <td>${escapeHTML(t.type)}</td>
+                <td>${escapeHTML(t.itemName)}</td>
+                <td>${escapeHTML(t.requesterName)}</td>
+                <td>${escapeHTML(t.status)}</td>
+            </tr>
+        `;
+    });
+}
+
+// ===============================
+// LOGIN ACTIVITY
+// ===============================
+
+function renderLoginLogs() {
+    const logs = getData("campus_logs");
+
+    return logs;
+}
+
+// ===============================
+// DASHBOARD COUNTERS
+// ===============================
+
+function refreshAll() {
+    items = getData("campus_items");
+    transactions = getData("campus_transactions");
+
+    if (!currentUser) return;
+
+    const myItems = items.filter(i =>
+        i.ownerEmail === currentUser.email
+    );
+
+    const myTransactions = transactions.filter(t =>
+        t.requesterEmail === currentUser.email ||
+        t.ownerEmail === currentUser.email
+    );
+
+    document.getElementById("totalItems").textContent =
+        items.length;
+
+    document.getElementById("myItems").textContent =
+        myItems.length;
+
+    document.getElementById("myTransactions").textContent =
+        myTransactions.length;
+
+    renderItems();
+    renderMyListings();
+    renderTransactions();
+
+    if (currentUser.role === "admin") {
+        renderAdmin();
+    }
+}
+
+// ===============================
+// INITIALIZATION
+// ===============================
+
+showLogin();
+
 </script>
 </body>
 </html>
