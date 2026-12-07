@@ -529,19 +529,7 @@ footer {
                 <select id="offerItem"></select>
             </div>
 
-            <div id="buyArea" class="hidden">
-                <p>Send a purchase request for this item.</p>
-            </div>
-
-            <label>Message (optional)</label>
-            <textarea id="requestMessage"></textarea>
-
-            <button class="primary" type="submit">Send Request</button>
-            <button type="button" onclick="closeRequest()">Cancel</button>
-        </form>
-    </div>
-</div>
-<script>
+            <div id="buyArea" class="hidden"><script>
 
 // ===============================
 // DATABASE (LOCAL STORAGE)
@@ -936,8 +924,7 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#039;"
     })[char]);
-}
-  // ===============================
+}// ===============================
 // BUY AND EXCHANGE REQUESTS
 // ===============================
 
@@ -1298,3 +1285,14 @@ showLogin();
 </script>
 </body>
 </html>
+                <p>Send a purchase request for this item.</p>
+            </div>
+
+            <label>Message (optional)</label>
+            <textarea id="requestMessage"></textarea>
+
+            <button class="primary" type="submit">Send Request</button>
+            <button type="button" onclick="closeRequest()">Cancel</button>
+        </form>
+    </div>
+</div>
