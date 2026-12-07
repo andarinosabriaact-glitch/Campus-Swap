@@ -54,6 +54,21 @@ label{font-size:13px;font-weight:bold;color:#526174}
 .item-price{font-size:21px;color:#1b7354;font-weight:bold;margin:12px 0}
 .item-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .small{font-size:12px;color:#8491a0}
+
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(135deg,#183b35,#2d6254)}
+.auth-card{width:100%;max-width:430px;background:#fff;border-radius:16px;padding:30px;box-shadow:0 15px 45px #0003}
+.auth-brand{text-align:center;font-size:27px;font-weight:bold;color:#183b35;margin-bottom:8px}
+.auth-brand span{color:#208467}
+.auth-sub{text-align:center;color:#8291a2;font-size:13px;margin:0 0 22px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:18px}
+.auth-tabs button{flex:1;padding:10px;border:0;border-radius:7px;background:#edf3f0;color:#31584d;font-weight:bold}
+.auth-tabs button.active{background:#208467;color:white}
+.auth-message{font-size:13px;color:#bd3c3c;min-height:18px;margin:0 0 8px}
+.auth-note{font-size:11px;line-height:1.5;color:#8291a2;margin-top:15px}
+.user-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.user-name{font-size:13px;color:#526174}
+.logout-btn{border:0;background:#ffe9e9;color:#bd3c3c;padding:9px 12px;border-radius:7px;font-weight:bold}
+
 @media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:850px){
 .sidebar{position:relative;width:100%;height:auto;padding:12px;display:flex;flex-wrap:wrap;gap:4px}
@@ -62,11 +77,55 @@ label{font-size:13px;font-weight:bold;color:#526174}
 .main{margin-left:0;padding:17px}
 .stats{grid-template-columns:1fr 1fr}
 }
-@media(max-width:500px){.cards{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+@media(max-width:500px){
+.cards{grid-template-columns:1fr}
+.form-grid{grid-template-columns:1fr}
+.auth-card{padding:22px}
+}
 </style>
 </head>
 <body>
 
+<!-- LOGIN AND REGISTER -->
+<div class="auth-screen" id="authScreen">
+<div class="auth-card">
+<div class="auth-brand">♻ Campus<span>Swap</span></div>
+<p class="auth-sub">Student School Supply Exchange Platform</p>
+
+<div class="auth-tabs">
+<button type="button" id="showLogin" class="active" onclick="showAuthForm('login')">Login</button>
+<button type="button" id="showRegister" onclick="showAuthForm('register')">Register</button>
+</div>
+
+<form id="loginForm">
+<label>Email Address</label>
+<input id="loginEmail" type="email" required placeholder="Enter your email">
+<label>Password</label>
+<input id="loginPassword" type="password" required placeholder="Enter your password">
+<p class="auth-message" id="loginMessage"></p>
+<button class="primary" type="submit" style="width:100%">Login</button>
+</form>
+
+<form id="registerForm" style="display:none">
+<label>Full Name</label>
+<input id="registerName" required maxlength="60" placeholder="Enter your full name">
+<label>Email Address</label>
+<input id="registerEmail" type="email" required placeholder="Enter your email">
+<label>Password</label>
+<input id="registerPassword" type="password" required minlength="6" placeholder="At least 6 characters">
+<label>Confirm Password</label>
+<input id="confirmPassword" type="password" required minlength="6" placeholder="Re-enter your password">
+<p class="auth-message" id="registerMessage"></p>
+<button class="primary" type="submit" style="width:100%">Create Account</button>
+</form>
+
+<p class="auth-note">Demo account system only. Account information is saved in this browser and is not suitable for real passwords or private information.</p>
+</div>
+</div>
+
+<div id="appShell" style="display:none">
+
+<!-- SIDEBAR -->
 <aside class="sidebar">
 <div class="brand">♻ Campus<span>Swap</span></div>
 <button class="nav active" data-page="dashboard">▦ Dashboard</button>
@@ -82,9 +141,14 @@ label{font-size:13px;font-weight:bold;color:#526174}
 <h1 id="pageTitle">Dashboard</h1>
 <p class="muted">Student School Supply Exchange Platform</p>
 </div>
-<div id="today"></div>
+<div class="user-tools">
+<span class="user-name" id="loggedInUser"></span>
+<button class="logout-btn" onclick="logout()">Logout</button>
+<span id="today"></span>
+</div>
 </header>
 
+<!-- DASHBOARD -->
 <section id="dashboard" class="section active">
 <div class="stats">
 <div class="stat"><p>Total Listings</p><h2 id="totalItems">0</h2></div>
@@ -94,8 +158,10 @@ label{font-size:13px;font-weight:bold;color:#526174}
 </div>
 <div class="panel">
 <div class="top">
-<div><h3>Welcome to CampusSwap!</h3>
-<p class="muted">Buy, sell, give away, or exchange school supplies with fellow students.</p></div>
+<div>
+<h3>Welcome to CampusSwap!</h3>
+<p class="muted">Buy, sell, give away, or exchange school supplies with fellow students.</p>
+</div>
 <button class="primary" onclick="openForm()">+ Post an Item</button>
 </div>
 </div>
@@ -105,6 +171,7 @@ label{font-size:13px;font-weight:bold;color:#526174}
 </div>
 </section>
 
+<!-- BROWSE ITEMS -->
 <section id="browse" class="section">
 <div class="panel">
 <h3>Browse School Supplies</h3>
@@ -116,18 +183,22 @@ label{font-size:13px;font-weight:bold;color:#526174}
 <option>Calculators</option><option>Stationery</option><option>School Bags</option><option>Others</option>
 </select>
 <select id="statusFilter" onchange="renderBrowse()">
-<option value="">All Statuses</option><option>Available</option><option>Reserved</option>
-<option>Sold</option><option>Exchanged</option>
+<option value="">All Statuses</option>
+<option>Available</option><option>Reserved</option><option>Sold</option><option>Exchanged</option>
 </select>
 </div>
 </div>
 <div class="cards" id="browseItems"></div>
 </section>
 
+<!-- MY LISTINGS -->
 <section id="myitems" class="section">
 <div class="panel">
 <div class="top">
-<div><h3>My Listings</h3><p class="muted">Manage items you have posted</p></div>
+<div>
+<h3>My Listings</h3>
+<p class="muted">Manage items you have posted</p>
+</div>
 <button class="primary" onclick="openForm()">+ Post an Item</button>
 </div>
 <input id="mySearch" placeholder="Search your listings..." oninput="renderMyItems()">
@@ -135,19 +206,23 @@ label{font-size:13px;font-weight:bold;color:#526174}
 </div>
 </section>
 
+<!-- EXCHANGES -->
 <section id="exchanges" class="section">
 <div class="panel">
 <h3>Exchange Management</h3>
 <p class="muted">Review the current status of all listed items.</p>
 <div style="overflow-x:auto">
 <table style="width:100%;border-collapse:collapse;min-width:600px">
-<thead><tr><th>Item</th><th>Seller</th><th>Type</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+<thead>
+<tr><th>Item</th><th>Seller</th><th>Type</th><th>Price</th><th>Status</th><th>Action</th></tr>
+</thead>
 <tbody id="exchangeRows"></tbody>
 </table>
 </div>
 </div>
 </section>
 
+<!-- ABOUT -->
 <section id="about" class="section">
 <div class="panel">
 <h2>About CampusSwap</h2>
@@ -169,31 +244,55 @@ label{font-size:13px;font-weight:bold;color:#526174}
 </section>
 </main>
 
+<!-- ADD / EDIT ITEM MODAL -->
 <div class="modal" id="modal">
 <div class="modal-box">
 <h2 id="formTitle">Post an Item</h2>
 <form id="itemForm">
 <div class="form-grid">
-<div><label>Item Name</label><input name="name" required placeholder="Example: Mathematics Book"></div>
-<div><label>Category</label>
+<div>
+<label>Item Name</label>
+<input name="name" required placeholder="Example: Mathematics Book">
+</div>
+<div>
+<label>Category</label>
 <select name="category" required>
 <option value="">Select category</option>
 <option>Books</option><option>Notebooks</option><option>Uniforms</option>
 <option>Calculators</option><option>Stationery</option><option>School Bags</option><option>Others</option>
-</select></div>
-<div><label>Listing Type</label>
+</select>
+</div>
+<div>
+<label>Listing Type</label>
 <select name="type" required>
 <option>For Sale</option><option>For Exchange</option><option>Free</option>
-</select></div>
-<div><label>Price (PHP)</label><input name="price" type="number" min="0" value="0" required></div>
-<div><label>Condition</label>
+</select>
+</div>
+<div>
+<label>Price (PHP)</label>
+<input name="price" type="number" min="0" value="0" required>
+</div>
+<div>
+<label>Condition</label>
 <select name="condition" required>
 <option>New</option><option>Like New</option><option>Good</option><option>Fair</option>
-</select></div>
-<div><label>Seller Display Name</label><input name="seller" required placeholder="Example: Student A"></div>
-<div style="grid-column:1/-1"><label>Item Description</label><textarea name="description" required placeholder="Describe the item..."></textarea></div>
-<div style="grid-column:1/-1"><label>Item Emoji</label>
-<select name="emoji"><option>📚</option><option>📓</option><option>🎒</option><option>🧮</option><option>✏️</option><option>👕</option><option>📐</option><option>📦</option></select></div>
+</select>
+</div>
+<div>
+<label>Seller Display Name</label>
+<input name="seller" required placeholder="Example: Student A">
+</div>
+<div style="grid-column:1/-1">
+<label>Item Description</label>
+<textarea name="description" required placeholder="Describe the item..."></textarea>
+</div>
+<div style="grid-column:1/-1">
+<label>Item Emoji</label>
+<select name="emoji">
+<option>📚</option><option>📓</option><option>🎒</option><option>🧮</option>
+<option>✏️</option><option>👕</option><option>📐</option><option>📦</option>
+</select>
+</div>
 </div>
 <div class="actions">
 <button class="primary" type="submit">Save Listing</button>
@@ -203,120 +302,447 @@ label{font-size:13px;font-weight:bold;color:#526174}
 </div>
 </div>
 
+</div>
 <script>
 const load=()=>JSON.parse(localStorage.getItem("campus_items")||"[]");
 const save=data=>localStorage.setItem("campus_items",JSON.stringify(data));
+
+const loadUsers=()=>JSON.parse(localStorage.getItem("campus_users")||"[]");
+const saveUsers=data=>localStorage.setItem("campus_users",JSON.stringify(data));
+
+let currentUser=null;
 let items=load(),editingId=null;
+
 const makeId=()=>Date.now().toString()+Math.random().toString(16).slice(2,6);
-const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
 document.getElementById("today").textContent=new Date().toLocaleDateString();
 
+
+// SWITCH LOGIN AND REGISTER
+function showAuthForm(which){
+const login=which==="login";
+
+document.getElementById("loginForm").style.display=login?"block":"none";
+document.getElementById("registerForm").style.display=login?"none":"block";
+
+document.getElementById("showLogin").classList.toggle("active",login);
+document.getElementById("showRegister").classList.toggle("active",!login);
+
+document.getElementById("loginMessage").textContent="";
+document.getElementById("registerMessage").textContent="";
+}
+
+
+// OPEN WEBSITE AFTER LOGIN
+function enterApp(user){
+currentUser=user;
+
+document.getElementById("authScreen").style.display="none";
+document.getElementById("appShell").style.display="block";
+
+document.getElementById("loggedInUser").textContent="Logged in: "+user.name;
+
+refresh();
+}
+
+
+// LOGOUT
+function logout(){
+currentUser=null;
+
+document.getElementById("appShell").style.display="none";
+document.getElementById("authScreen").style.display="flex";
+
+document.getElementById("loginForm").reset();
+document.getElementById("loginMessage").textContent="";
+
+showAuthForm("login");
+}
+
+
+// REGISTER ACCOUNT
+document.getElementById("registerForm").onsubmit=e=>{
+e.preventDefault();
+
+const name=document.getElementById("registerName").value.trim();
+const email=document.getElementById("registerEmail").value.trim().toLowerCase();
+const password=document.getElementById("registerPassword").value;
+const confirm=document.getElementById("confirmPassword").value;
+
+const message=document.getElementById("registerMessage");
+
+if(password.length<6){
+message.textContent="Password must be at least 6 characters.";
+return;
+}
+
+if(password!==confirm){
+message.textContent="Passwords do not match.";
+return;
+}
+
+const users=loadUsers();
+
+if(users.some(u=>u.email===email)){
+message.textContent="This email is already registered. Please log in.";
+return;
+}
+
+const user={
+id:makeId(),
+name:name,
+email:email,
+password:password
+};
+
+users.push(user);
+saveUsers(users);
+
+e.target.reset();
+
+alert("Registration successful! You can now log in.");
+
+showAuthForm("login");
+
+document.getElementById("loginEmail").value=email;
+};
+
+
+// LOGIN ACCOUNT
+document.getElementById("loginForm").onsubmit=e=>{
+e.preventDefault();
+
+const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+const password=document.getElementById("loginPassword").value;
+
+const user=loadUsers().find(u=>
+u.email===email && u.password===password
+);
+
+if(!user){
+document.getElementById("loginMessage").textContent="Incorrect email or password.";
+return;
+}
+
+e.target.reset();
+enterApp(user);
+};
+
+
+// NAVIGATION
 document.querySelectorAll(".nav").forEach(btn=>{
 btn.onclick=()=>{
+
 document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
 document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+
 btn.classList.add("active");
+
 document.getElementById(btn.dataset.page).classList.add("active");
+
 document.getElementById("pageTitle").textContent=btn.textContent.trim();
+
 refresh();
 };
 });
 
+
+// OPEN ADD OR EDIT FORM
 function openForm(id=null){
 editingId=id;
+
 const form=document.getElementById("itemForm");
 form.reset();
+
+if(!id && currentUser){
+form.elements.seller.value=currentUser.name;
+}
+
 document.getElementById("formTitle").textContent=id?"Edit Listing":"Post an Item";
+
 if(id){
-const item=items.find(x=>x.id===id);
-if(!item)return;
+const item=items.find(x=>x.id===id && x.ownerEmail===currentUser.email);
+
+if(!item){
+alert("You can only edit your own listings.");
+return;
+}
+
 Object.keys(item).forEach(key=>{
 if(form.elements[key])form.elements[key].value=item[key];
 });
 }
+
 document.getElementById("modal").style.display="flex";
 }
-function closeForm(){document.getElementById("modal").style.display="none";}
 
+
+// CLOSE FORM
+function closeForm(){
+document.getElementById("modal").style.display="none";
+}
+
+
+// SAVE ITEM
 document.getElementById("itemForm").onsubmit=e=>{
 e.preventDefault();
+
 const data=Object.fromEntries(new FormData(e.target).entries());
+
 if(data.type==="Free")data.price="0";
+
 const price=Number(data.price);
-if(!Number.isFinite(price)||price<0){alert("Please enter a valid price.");return;}
-if(editingId){
-const i=items.findIndex(x=>x.id===editingId);
-items[i]={...items[i],...data};
-}else{
-items.unshift({id:makeId(),...data,status:"Available",created:new Date().toISOString()});
+
+if(!Number.isFinite(price)||price<0){
+alert("Please enter a valid price.");
+return;
 }
-save(items);closeForm();refresh();
+
+if(editingId){
+
+const i=items.findIndex(x=>
+x.id===editingId && x.ownerEmail===currentUser.email
+);
+
+if(i<0){
+alert("You can only edit your own listings.");
+return;
+}
+
+items[i]={...items[i],...data};
+
+}else{
+
+items.unshift({
+id:makeId(),
+...data,
+ownerEmail:currentUser.email,
+status:"Available",
+created:new Date().toISOString()
+});
+
+}
+
+save(items);
+closeForm();
+refresh();
 };
 
+
+// DELETE ITEM
 function removeItem(id){
-if(!confirm("Delete this listing?"))return;
-items=items.filter(x=>x.id!==id);
-save(items);refresh();
-}
-function changeStatus(id,status){
+
 const item=items.find(x=>x.id===id);
-if(!item)return;
-item.status=status;save(items);refresh();
+
+if(!item || item.ownerEmail!==currentUser.email){
+alert("You can only delete your own listings.");
+return;
 }
+
+if(!confirm("Delete this listing?"))return;
+
+items=items.filter(x=>x.id!==id);
+
+save(items);
+refresh();
+}
+
+
+// CHANGE ITEM STATUS
+function changeStatus(id,status){
+
+const item=items.find(x=>x.id===id);
+
+if(!item || item.ownerEmail!==currentUser.email){
+alert("You can only update the status of your own listings.");
+refresh();
+return;
+}
+
+item.status=status;
+
+save(items);
+refresh();
+}
+
+
+// PRICE DISPLAY
 function priceText(item){
-return item.type==="Free"?"FREE":item.type==="For Exchange"?"Exchange offer": "₱"+Number(item.price).toLocaleString("en-PH");
+
+return item.type==="Free"
+?"FREE"
+:item.type==="For Exchange"
+?"Exchange offer"
+:"₱"+Number(item.price).toLocaleString("en-PH");
+
 }
+
+
+// ITEM CARD DESIGN
 function card(item,owner=false){
-return `<article class="item-card">
-<div class="item-picture">${safe(item.emoji||"📦")}</div>
-<div class="item-info">
-<span class="tag ${safe(item.status)}">${safe(item.status)}</span>
-<h3>${safe(item.name)}</h3>
-<div class="small">${safe(item.category)} · ${safe(item.condition)}</div>
-<div class="item-price">${priceText(item)}</div>
-<p>${safe(item.description)}</p>
-<div class="item-footer"><span class="small">Posted by ${safe(item.seller)}</span>
-${owner?`<div class="actions">
-<button class="edit" onclick="openForm('${item.id}')">Edit</button>
-<button class="danger" onclick="removeItem('${item.id}')">Delete</button>
-</div>`:`<button class="secondary" onclick="alert('Demo platform: Contact and exchange arrangements should be made through a trusted, school-approved channel.')">View Interest</button>`}
+
+return `
+<article class="item-card">
+
+<div class="item-picture">
+${safe(item.emoji||"📦")}
 </div>
-</div></article>`;
+
+<div class="item-info">
+
+<span class="tag ${safe(item.status)}">
+${safe(item.status)}
+</span>
+
+<h3>${safe(item.name)}</h3>
+
+<div class="small">
+${safe(item.category)} · ${safe(item.condition)}
+</div>
+
+<div class="item-price">
+${priceText(item)}
+</div>
+
+<p>${safe(item.description)}</p>
+
+<div class="item-footer">
+
+<span class="small">
+Posted by ${safe(item.seller)}
+</span>
+
+${owner?`
+<div class="actions">
+
+<button class="edit" onclick="openForm('${item.id}')">
+Edit
+</button>
+
+<button class="danger" onclick="removeItem('${item.id}')">
+Delete
+</button>
+
+</div>
+`:`
+<button class="secondary" onclick="alert('Demo platform: Contact and exchange arrangements should be made through a trusted, school-approved channel.')">
+View Interest
+</button>
+`}
+
+</div>
+</div>
+</article>
+`;
 }
+
+
+// BROWSE ITEMS
 function renderBrowse(){
+
 const q=(document.getElementById("searchInput").value||"").toLowerCase();
+
 const cat=document.getElementById("categoryFilter").value;
 const status=document.getElementById("statusFilter").value;
-const results=items.filter(i=>(i.name+" "+i.description+" "+i.category).toLowerCase().includes(q)&&(!cat||i.category===cat)&&(!status||i.status===status));
-document.getElementById("browseItems").innerHTML=results.map(i=>card(i)).join("")||'<div class="panel empty">No matching items found.</div>';
+
+const results=items.filter(i=>
+(i.name+" "+i.description+" "+i.category).toLowerCase().includes(q)
+&&(!cat||i.category===cat)
+&&(!status||i.status===status)
+);
+
+document.getElementById("browseItems").innerHTML=
+results.map(i=>card(i)).join("")
+||'<div class="panel empty">No matching items found.</div>';
+
 }
+
+
+// MY LISTINGS
 function renderMyItems(){
+
 const q=(document.getElementById("mySearch").value||"").toLowerCase();
-const results=items.filter(i=>i.name.toLowerCase().includes(q));
-document.getElementById("myItemCards").innerHTML=results.map(i=>card(i,true)).join("")||'<div class="empty">No listings found. Post your first item!</div>';
+
+const results=items.filter(i=>
+i.ownerEmail===currentUser.email &&
+i.name.toLowerCase().includes(q)
+);
+
+document.getElementById("myItemCards").innerHTML=
+results.map(i=>card(i,true)).join("")
+||'<div class="empty">No listings found. Post your first item!</div>';
+
 }
+
+
+// EXCHANGES
 function renderExchanges(){
+
 document.getElementById("exchangeRows").innerHTML=items.map(i=>`
+
 <tr>
-<td>${safe(i.name)}</td><td>${safe(i.seller)}</td><td>${safe(i.type)}</td>
-<td>${priceText(i)}</td><td><span class="tag ${safe(i.status)}">${safe(i.status)}</span></td>
-<td><select onchange="changeStatus('${i.id}',this.value)">
-${["Available","Reserved","Sold","Exchanged"].map(s=>`<option ${i.status===s?"selected":""}>${s}</option>`).join("")}
-</select></td>
-</tr>`).join("")||'<tr><td colspan="6" class="empty">No listings available.</td></tr>';
+
+<td>${safe(i.name)}</td>
+<td>${safe(i.seller)}</td>
+<td>${safe(i.type)}</td>
+<td>${priceText(i)}</td>
+
+<td>
+<span class="tag ${safe(i.status)}">
+${safe(i.status)}
+</span>
+</td>
+
+<td>
+<select ${i.ownerEmail===currentUser.email?"":"disabled"}
+onchange="changeStatus('${i.id}',this.value)">
+
+${["Available","Reserved","Sold","Exchanged"].map(s=>
+`<option ${i.status===s?"selected":""}>${s}</option>`
+).join("")}
+
+</select>
+</td>
+
+</tr>
+
+`).join("")
+||'<tr><td colspan="6" class="empty">No listings available.</td></tr>';
+
 }
+
+
+// REFRESH DASHBOARD
 function refresh(){
+
 items=load();
+
 const count=s=>items.filter(i=>i.status===s).length;
+
 document.getElementById("totalItems").textContent=items.length;
+
 document.getElementById("availableItems").textContent=count("Available");
+
 document.getElementById("reservedItems").textContent=count("Reserved");
-document.getElementById("completedItems").textContent=count("Sold")+count("Exchanged");
-document.getElementById("latestItems").innerHTML=items.slice(0,3).map(i=>card(i)).join("")||'<div class="empty">No listings yet. Post an item to get started!</div>';
-renderBrowse();renderMyItems();renderExchanges();
+
+document.getElementById("completedItems").textContent=
+count("Sold")+count("Exchanged");
+
+document.getElementById("latestItems").innerHTML=
+items.slice(0,3).map(i=>card(i)).join("")
+||'<div class="empty">No listings yet. Post an item to get started!</div>';
+
+renderBrowse();
+renderMyItems();
+renderExchanges();
+
 }
-refresh();
+
+// Users must log in each time the page is opened.
 </script>
 </body>
 </html>
-
